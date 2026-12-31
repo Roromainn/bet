@@ -18,6 +18,21 @@ public partial class BetsViewModel : ObservableObject
 {
     private readonly IBetRepository _betRepository;
     private readonly IBetCalculationService _calculationService;
+    private readonly IBookmakerRepository _bookmakerRepository;
+
+    [ObservableProperty]
+    private ObservableCollection<BookmakerItemViewModel> availableBookmakers = new();
+
+    [ObservableProperty]
+    private BookmakerItemViewModel? selectedBookmaker;
+
+    [ObservableProperty]
+    private string? bookmakerError;
+
+    /// <summary>
+    /// Names of the offer types that can be chosen for a new bet.
+    /// </summary>
+    public string[] BetTypes { get; } = Enum.GetNames<TypeOffre>();
 
     [ObservableProperty]
     private ObservableCollection<BetItemViewModel> bets = new();
@@ -60,10 +75,12 @@ public partial class BetsViewModel : ObservableObject
     /// </summary>
     public BetsViewModel(
         IBetRepository betRepository,
-        IBetCalculationService calculationService)
+        IBetCalculationService calculationService,
+        IBookmakerRepository bookmakerRepository)
     {
         _betRepository = betRepository ?? throw new ArgumentNullException(nameof(betRepository));
         _calculationService = calculationService ?? throw new ArgumentNullException(nameof(calculationService));
+        _bookmakerRepository = bookmakerRepository ?? throw new ArgumentNullException(nameof(bookmakerRepository));
     }
 
     /// <summary>
@@ -83,6 +100,13 @@ public partial class BetsViewModel : ObservableObject
                 .ToList();
 
             Bets = new ObservableCollection<BetItemViewModel>(betItems);
+
+            // All bookmakers, not only active ones: the seeded ones are inactive.
+            var selectedId = SelectedBookmaker?.Bookmaker.Id;
+            var allBookmakers = await _bookmakerRepository.GetAllAsync();
+            AvailableBookmakers = new ObservableCollection<BookmakerItemViewModel>(
+                allBookmakers.OrderBy(bm => bm.Nom).Select(bm => new BookmakerItemViewModel(bm)));
+            SelectedBookmaker = AvailableBookmakers.FirstOrDefault(bm => bm.Bookmaker.Id == selectedId);
         }
         catch (Exception ex)
         {
@@ -187,6 +211,12 @@ public partial class BetsViewModel : ObservableObject
         OddsError = null;
         StakeError = null;
         BetTypeError = null;
+        BookmakerError = null;
+
+        if (SelectedBookmaker is null)
+        {
+            BookmakerError = "Bookmaker is required";
+        }
 
         if (NewBetOdds <= 0)
         {
@@ -202,23 +232,57 @@ public partial class BetsViewModel : ObservableObject
         {
             BetTypeError = "Bet type is required";
         }
+        else if (!BetTypes.Contains(NewBetType))
+        {
+            BetTypeError = "Unknown bet type";
+        }
     }
 
     /// <summary>
-    /// Places a new bet.
+    /// Records a new bet in progress for the selected bookmaker.
+    /// The stake is stored as the offer amount and the odds as its odds.
     /// </summary>
     [RelayCommand]
-    public void PlaceBet()
+    public async Task PlaceBet()
     {
         ErrorMessage = null;
         ValidateFields();
 
-        if (OddsError != null || StakeError != null || BetTypeError != null)
+        if (BookmakerError != null || OddsError != null || StakeError != null || BetTypeError != null)
         {
             return;
         }
 
-        // Placeholder for actual bet placement logic
-        ErrorMessage = "Bet placement feature is under development.";
+        try
+        {
+            IsLoading = true;
+
+            var bookmaker = SelectedBookmaker!.Bookmaker;
+            var bet = new Offre
+            {
+                BookmakerId = bookmaker.Id,
+                Type = Enum.Parse<TypeOffre>(NewBetType),
+                MontantBonus = NewBetStake,
+                CoteMinimum = NewBetOdds,
+                Statut = StatutOffre.EnCours
+            };
+
+            await _betRepository.AddAsync(bet);
+            await _betRepository.SaveChangesAsync();
+
+            // Set after saving so that EF never treats the bookmaker as a new row.
+            bet.Bookmaker = bookmaker;
+            Bets.Add(new BetItemViewModel(bet, _calculationService));
+
+            NewBetType = string.Empty;
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Failed to place bet. Please try again.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 }

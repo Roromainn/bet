@@ -125,7 +125,7 @@ public class ViewModelIntegrationTests
         viewModel.ErrorMessage = "Test error";
 
         // Act
-        viewModel.ClearCommand.Execute(null);
+        viewModel.ResetFormCommand.Execute(null);
 
         // Assert
         Assert.Equal(100m, viewModel.BackStake); // Default value

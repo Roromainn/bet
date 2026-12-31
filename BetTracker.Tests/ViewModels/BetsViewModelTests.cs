@@ -18,13 +18,14 @@ public class BetsViewModelTests
 {
     private readonly Mock<IBetRepository> _mockBetRepository;
     private readonly Mock<IBetCalculationService> _mockCalculationService;
+    private readonly Mock<IBookmakerRepository> _mockBookmakerRepository = new();
     private readonly BetsViewModel _viewModel;
 
     public BetsViewModelTests()
     {
         _mockBetRepository = new Mock<IBetRepository>();
         _mockCalculationService = new Mock<IBetCalculationService>();
-        _viewModel = new BetsViewModel(_mockBetRepository.Object, _mockCalculationService.Object);
+        _viewModel = new BetsViewModel(_mockBetRepository.Object, _mockCalculationService.Object, _mockBookmakerRepository.Object);
     }
 
     [Fact]
@@ -77,7 +78,7 @@ public class BetsViewModelTests
 
         // Assert
         Assert.NotNull(_viewModel.ErrorMessage);
-        Assert.Contains("Error loading bets", _viewModel.ErrorMessage);
+        Assert.Contains("Failed to load bets", _viewModel.ErrorMessage);
         Assert.False(_viewModel.IsLoading);
     }
 
@@ -105,11 +106,70 @@ public class BetsViewModelTests
             .Returns(Task.CompletedTask);
 
         // Act
-        await _viewModel.DeleteBetCommand.ExecuteAsync(1);
+        _viewModel.ConfirmDeleteCommand.Execute(_viewModel.Bets[0]);
+        await _viewModel.ExecuteDeleteCommand.ExecuteAsync(null);
 
         // Assert
         Assert.Empty(_viewModel.Bets);
         Assert.Null(_viewModel.ErrorMessage);
+    }
+
+    private void FillValidBet()
+    {
+        _viewModel.SelectedBookmaker = new BookmakerItemViewModel(new Bookmaker { Id = 2, Nom = "Winamax" });
+        _viewModel.NewBetOdds = 3.5m;
+        _viewModel.NewBetStake = 50m;
+        _viewModel.NewBetType = nameof(TypeOffre.FreeBet);
+    }
+
+    [Fact]
+    public async Task PlaceBet_WithValidInput_SavesAndAddsBet()
+    {
+        Offre? saved = null;
+        _mockBetRepository
+            .Setup(r => r.AddAsync(It.IsAny<Offre>()))
+            .Callback<Offre>(o => saved = o)
+            .Returns(Task.CompletedTask);
+        FillValidBet();
+
+        await _viewModel.PlaceBetCommand.ExecuteAsync(null);
+
+        Assert.NotNull(saved);
+        Assert.Equal(2, saved.BookmakerId);
+        Assert.Equal(TypeOffre.FreeBet, saved.Type);
+        Assert.Equal(50m, saved.MontantBonus);
+        Assert.Equal(3.5m, saved.CoteMinimum);
+        Assert.Equal(StatutOffre.EnCours, saved.Statut);
+        _mockBetRepository.Verify(r => r.SaveChangesAsync(), Times.Once);
+        Assert.Equal("Winamax", Assert.Single(_viewModel.Bets).BookmakerName);
+        Assert.Null(_viewModel.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task PlaceBet_WithoutBookmaker_DoesNotSave()
+    {
+        FillValidBet();
+        _viewModel.SelectedBookmaker = null;
+
+        await _viewModel.PlaceBetCommand.ExecuteAsync(null);
+
+        Assert.NotNull(_viewModel.BookmakerError);
+        _mockBetRepository.Verify(r => r.AddAsync(It.IsAny<Offre>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task PlaceBet_WhenSaveFails_SetsErrorAndKeepsList()
+    {
+        _mockBetRepository
+            .Setup(r => r.SaveChangesAsync())
+            .ThrowsAsync(new InvalidOperationException("Database error"));
+        FillValidBet();
+
+        await _viewModel.PlaceBetCommand.ExecuteAsync(null);
+
+        Assert.Contains("Failed to place bet", _viewModel.ErrorMessage);
+        Assert.Empty(_viewModel.Bets);
+        Assert.False(_viewModel.IsLoading);
     }
 
     [Fact]
