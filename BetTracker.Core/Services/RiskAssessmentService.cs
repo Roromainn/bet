@@ -3,52 +3,36 @@ using BetTracker.Core.Models;
 namespace BetTracker.Core.Services;
 
 /// <summary>
-/// Service for assessing risk levels of bets based on stake ratios and exposure.
+/// Service for assessing the risk of a bet covered at a second bookmaker.
 /// </summary>
 public class RiskAssessmentService : IRiskAssessmentService
 {
     /// <summary>
-    /// Assess the risk level of a bet based on the ratio of liability to back stake.
-    /// Risk thresholds:
-    /// - ratio < 0.5: Low
-    /// - 0.5 <= ratio < 1.0: Medium
-    /// - 1.0 <= ratio < 2.0: High
-    /// - ratio >= 2.0: Critical
+    /// Assess the risk level from the worst-case loss as a share of the total staked:
+    /// - up to 5%: Low
+    /// - up to 10%: Medium
+    /// - up to 20%: High
+    /// - above 20%: Critical
     /// </summary>
-    public RiskLevel AssessRisk(decimal totalBackStake, decimal totalLiability)
+    public RiskLevel AssessRisk(decimal totalStaked, decimal worstCaseLoss)
     {
-        // Handle zero back stake edge case
-        if (totalBackStake == 0)
+        if (totalStaked <= 0)
         {
-            return RiskLevel.Critical;
+            throw new ArgumentException("Total staked must be greater than 0");
         }
 
-        decimal ratio = totalLiability / totalBackStake;
+        var share = worstCaseLoss / totalStaked;
 
-        if (ratio < 0.5m)
+        if (share <= 0.05m)
         {
             return RiskLevel.Low;
         }
 
-        if (ratio < 1.0m)
+        if (share <= 0.10m)
         {
             return RiskLevel.Medium;
         }
 
-        if (ratio < 2.0m)
-        {
-            return RiskLevel.High;
-        }
-
-        return RiskLevel.Critical;
-    }
-
-    /// <summary>
-    /// Get the maximum safe exposure with a 20% buffer.
-    /// Calculated as totalLiability * 1.2.
-    /// </summary>
-    public decimal GetMaximumExposure(decimal totalLiability)
-    {
-        return totalLiability * 1.2m;
+        return share <= 0.20m ? RiskLevel.High : RiskLevel.Critical;
     }
 }

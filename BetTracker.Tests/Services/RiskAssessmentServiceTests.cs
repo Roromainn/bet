@@ -5,82 +5,24 @@ namespace BetTracker.Tests.Services;
 
 public class RiskAssessmentServiceTests
 {
-    [Fact]
-    public void AssessRisk_LowRatio_ReturnsLow()
+    [Theory]
+    [InlineData(0, RiskLevel.Low)]
+    [InlineData(5, RiskLevel.Low)]
+    [InlineData(10, RiskLevel.Medium)]
+    [InlineData(20, RiskLevel.High)]
+    [InlineData(21, RiskLevel.Critical)]
+    public void AssessRisk_UsesShareOfStakeLost(int loss, RiskLevel expected)
     {
-        // Arrange
         var service = new RiskAssessmentService();
-        decimal totalBackStake = 400m;
-        decimal totalLiability = 100m;
-        // ratio = 100 / 400 = 0.25 (< 0.5)
 
-        // Act
-        var risk = service.AssessRisk(totalBackStake, totalLiability);
-
-        // Assert
-        Assert.Equal(RiskLevel.Low, risk);
+        Assert.Equal(expected, service.AssessRisk(100m, loss));
     }
 
     [Fact]
-    public void AssessRisk_MediumRatio_ReturnsMedium()
+    public void AssessRisk_NothingStaked_Throws()
     {
-        // Arrange
         var service = new RiskAssessmentService();
-        decimal totalBackStake = 400m;
-        decimal totalLiability = 300m;
-        // ratio = 300 / 400 = 0.75 (0.5 - 1.0)
 
-        // Act
-        var risk = service.AssessRisk(totalBackStake, totalLiability);
-
-        // Assert
-        Assert.Equal(RiskLevel.Medium, risk);
-    }
-
-    [Fact]
-    public void AssessRisk_HighRatio_ReturnsHigh()
-    {
-        // Arrange
-        var service = new RiskAssessmentService();
-        decimal totalBackStake = 200m;
-        decimal totalLiability = 300m;
-        // ratio = 300 / 200 = 1.5 (1.0 - 2.0)
-
-        // Act
-        var risk = service.AssessRisk(totalBackStake, totalLiability);
-
-        // Assert
-        Assert.Equal(RiskLevel.High, risk);
-    }
-
-    [Fact]
-    public void AssessRisk_CriticalRatio_ReturnsCritical()
-    {
-        // Arrange
-        var service = new RiskAssessmentService();
-        decimal totalBackStake = 100m;
-        decimal totalLiability = 250m;
-        // ratio = 250 / 100 = 2.5 (>= 2.0)
-
-        // Act
-        var risk = service.AssessRisk(totalBackStake, totalLiability);
-
-        // Assert
-        Assert.Equal(RiskLevel.Critical, risk);
-    }
-
-    [Fact]
-    public void GetMaximumExposure_ValidInput_Returns120Percent()
-    {
-        // Arrange
-        var service = new RiskAssessmentService();
-        decimal totalLiability = 500m;
-
-        // Act
-        var maxExposure = service.GetMaximumExposure(totalLiability);
-
-        // Assert
-        // maxExposure = 500 * 1.2 = 600
-        Assert.Equal(600m, maxExposure);
+        Assert.Throws<ArgumentException>(() => service.AssessRisk(0m, 0m));
     }
 }

@@ -40,36 +40,4 @@ public class ProfitCalculatorServiceTests
         // worst case: the empty bet wins, the 100 staked is lost
         Assert.Equal(-100m, profit);
     }
-
-    [Fact]
-    public void CalculateLiability_ValidInputs_ReturnsCorrectValue()
-    {
-        // Arrange
-        var service = new ProfitCalculatorService();
-        decimal layStake = 200m;
-        decimal layOdds = 2.0m;
-
-        // Act
-        var liability = service.CalculateLiability(layStake, layOdds);
-
-        // Assert
-        // liability = 200 * (2.0 - 1) = 200
-        Assert.Equal(200m, liability);
-    }
-
-    [Fact]
-    public void CalculateLiability_Odds1_ReturnsZero()
-    {
-        // Arrange
-        var service = new ProfitCalculatorService();
-        decimal layStake = 100m;
-        decimal layOdds = 1m;
-
-        // Act
-        var liability = service.CalculateLiability(layStake, layOdds);
-
-        // Assert
-        // liability = 100 * (1 - 1) = 0
-        Assert.Equal(0m, liability);
-    }
 }

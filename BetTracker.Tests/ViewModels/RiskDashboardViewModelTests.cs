@@ -9,7 +9,7 @@ namespace BetTracker.Tests.ViewModels;
 
 /// <summary>
 /// Unit tests for RiskDashboardViewModel using mocked services.
-/// Tests risk assessment calculations, liability, profit, and risk level determination.
+/// Tests risk assessment calculations, outcomes, worst-case loss and risk level.
 /// </summary>
 public class RiskDashboardViewModelTests
 {
@@ -41,91 +41,31 @@ public class RiskDashboardViewModelTests
     }
 
     [Fact]
-    public void Assess_CalculatesLiability_Correctly()
+    public void Assess_WithRealServices_ShowsBothOutcomesAndRisk()
     {
-        // Arrange
-        _viewModel.LayStake = 50m;
-        _viewModel.LayOdds = 2m;
+        var viewModel = new RiskDashboardViewModel(new RiskAssessmentService(), new ProfitCalculatorService());
 
-        _mockProfitService
-            .Setup(s => s.CalculateLiability(50m, 2m))
-            .Returns(50m);
+        viewModel.AssessCommand.Execute(null); // defaults: 100 at 3.0, 150 at 1.5
 
-        _mockProfitService
-            .Setup(s => s.CalculateNetProfit(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>()))
-            .Returns(0m);
-
-        _mockRiskService
-            .Setup(s => s.AssessRisk(It.IsAny<decimal>(), It.IsAny<decimal>()))
-            .Returns(RiskLevel.Low);
-
-        _mockRiskService
-            .Setup(s => s.GetMaximumExposure(It.IsAny<decimal>()))
-            .Returns(100m);
-
-        // Act
-        _viewModel.AssessCommand.Execute(null);
-
-        // Assert
-        Assert.Equal(50m, _viewModel.Liability);
+        Assert.Equal(50m, viewModel.ProfitIfBet1Wins);
+        Assert.Equal(-25m, viewModel.ProfitIfBet2Wins);
+        Assert.Equal(-25m, viewModel.NetProfit);
+        Assert.Equal(250m, viewModel.TotalStaked);
+        Assert.Equal(25m, viewModel.WorstCaseLoss);
+        Assert.Equal("Medium", viewModel.RiskLevelDisplay);
     }
 
     [Fact]
-    public void Assess_CalculatesNetProfit_Correctly()
+    public void Assess_WithInvalidInput_ShowsErrorAndClearsResults()
     {
-        // Arrange
-        _viewModel.BackStake = 100m;
-        _viewModel.BackOdds = 2.0m;
-        _viewModel.LayStake = 100m;
-        _viewModel.LayOdds = 1.5m;
+        var viewModel = new RiskDashboardViewModel(new RiskAssessmentService(), new ProfitCalculatorService());
+        viewModel.AssessCommand.Execute(null);
+        viewModel.Stake2 = 0m;
 
-        _mockProfitService
-            .Setup(s => s.CalculateLiability(100m, 1.5m))
-            .Returns(50m);
+        viewModel.AssessCommand.Execute(null);
 
-        _mockProfitService
-            .Setup(s => s.CalculateNetProfit(100m, 2.0m, 100m, 1.5m))
-            .Returns(50m);
-
-        _mockRiskService
-            .Setup(s => s.AssessRisk(100m, 50m))
-            .Returns(RiskLevel.Low);
-
-        _mockRiskService
-            .Setup(s => s.GetMaximumExposure(50m))
-            .Returns(100m);
-
-        // Act
-        _viewModel.AssessCommand.Execute(null);
-
-        // Assert
-        Assert.Equal(50m, _viewModel.NetProfit);
-    }
-
-    [Fact]
-    public void Assess_SetsRiskLevelDisplay_Correctly()
-    {
-        // Arrange
-        _mockProfitService
-            .Setup(s => s.CalculateLiability(It.IsAny<decimal>(), It.IsAny<decimal>()))
-            .Returns(100m);
-
-        _mockProfitService
-            .Setup(s => s.CalculateNetProfit(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>()))
-            .Returns(50m);
-
-        _mockRiskService
-            .Setup(s => s.AssessRisk(It.IsAny<decimal>(), It.IsAny<decimal>()))
-            .Returns(RiskLevel.High);
-
-        _mockRiskService
-            .Setup(s => s.GetMaximumExposure(It.IsAny<decimal>()))
-            .Returns(200m);
-
-        // Act
-        _viewModel.AssessCommand.Execute(null);
-
-        // Assert
-        Assert.Equal("High", _viewModel.RiskLevelDisplay);
+        Assert.NotNull(viewModel.ErrorMessage);
+        Assert.Equal("N/A", viewModel.RiskLevelDisplay);
+        Assert.Equal(0m, viewModel.WorstCaseLoss);
     }
 }

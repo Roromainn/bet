@@ -2,15 +2,11 @@ namespace BetTracker.Core.Services;
 
 public class ProfitCalculatorService : IProfitCalculatorService
 {
-    public decimal CalculateNetProfit(decimal backStake, decimal backOdds, decimal layStake, decimal layOdds)
+    /// <summary>
+    /// Guaranteed net profit of two cash bets on opposite outcomes: only one pays out.
+    /// </summary>
+    public decimal CalculateNetProfit(decimal stake1, decimal odds1, decimal stake2, decimal odds2)
     {
-        // Two bookmakers, opposite outcomes: only one of the two bets pays out.
-        var worstReturn = Math.Min(backStake * backOdds, layStake * layOdds);
-        return worstReturn - (backStake + layStake);
-    }
-
-    public decimal CalculateLiability(decimal layStake, decimal layOdds)
-    {
-        return layStake * (layOdds - 1);
+        return Math.Min(stake1 * odds1, stake2 * odds2) - (stake1 + stake2);
     }
 }

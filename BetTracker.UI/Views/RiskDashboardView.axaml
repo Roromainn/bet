@@ -31,35 +31,35 @@
                                FontWeight="Bold" />
 
                     <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                        <!-- Back Stake -->
+                        <!-- Stake 1 -->
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Stake 1:" VerticalAlignment="Center" />
                         <NumericUpDown Grid.Row="0" Grid.Column="1"
-                                      Value="{Binding BackStake}"
+                                      Value="{Binding Stake1}"
                                       Minimum="0"
                                       Maximum="100000"
                                       Increment="1" />
 
-                        <!-- Back Odds -->
+                        <!-- Odds 1 -->
                         <TextBlock Grid.Row="0" Grid.Column="2" Text="Odds 1:" VerticalAlignment="Center" />
                         <NumericUpDown Grid.Row="0" Grid.Column="3"
-                                      Value="{Binding BackOdds}"
+                                      Value="{Binding Odds1}"
                                       Minimum="1"
                                       Maximum="1000"
                                       Increment="0.1"
                                       FormatString="F2" />
 
-                        <!-- Lay Stake -->
+                        <!-- Stake 2 -->
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Stake 2:" VerticalAlignment="Center" />
                         <NumericUpDown Grid.Row="1" Grid.Column="1"
-                                      Value="{Binding LayStake}"
+                                      Value="{Binding Stake2}"
                                       Minimum="0"
                                       Maximum="100000"
                                       Increment="1" />
 
-                        <!-- Lay Odds -->
+                        <!-- Odds 2 -->
                         <TextBlock Grid.Row="1" Grid.Column="2" Text="Odds 2:" VerticalAlignment="Center" />
                         <NumericUpDown Grid.Row="1" Grid.Column="3"
-                                      Value="{Binding LayOdds}"
+                                      Value="{Binding Odds2}"
                                       Minimum="1"
                                       Maximum="1000"
                                       Increment="0.1"
@@ -91,6 +91,34 @@
                                FontSize="14"
                                FontWeight="Bold" />
 
+                    <!-- Outcomes -->
+                    <Border Background="#F8F8F8"
+                            BorderBrush="#CCCCCC"
+                            BorderThickness="1"
+                            Padding="12"
+                            CornerRadius="4">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Profit if bet 1 wins:" FontWeight="Bold" />
+                            <TextBlock Text="{Binding ProfitIfBet1Wins, StringFormat=0.00}"
+                                       FontSize="16"
+                                       Foreground="#333333" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Outcomes -->
+                    <Border Background="#F8F8F8"
+                            BorderBrush="#CCCCCC"
+                            BorderThickness="1"
+                            Padding="12"
+                            CornerRadius="4">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Profit if bet 2 wins:" FontWeight="Bold" />
+                            <TextBlock Text="{Binding ProfitIfBet2Wins, StringFormat=0.00}"
+                                       FontSize="16"
+                                       Foreground="#333333" />
+                        </StackPanel>
+                    </Border>
+
                     <!-- Net Profit -->
                     <Border Background="#CCFFCC"
                             BorderBrush="#00DD00"
@@ -105,17 +133,31 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Liability -->
+                    <!-- Total -->
                     <Border Background="#FFFFCC"
                             BorderBrush="#FFDD00"
                             BorderThickness="1"
                             Padding="12"
                             CornerRadius="4">
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Liability (Exposure):" FontWeight="Bold" />
-                            <TextBlock Text="{Binding Liability, StringFormat=0.00}"
+                            <TextBlock Text="Total Staked:" FontWeight="Bold" />
+                            <TextBlock Text="{Binding TotalStaked, StringFormat=0.00}"
                                        FontSize="16"
                                        Foreground="#996600" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Loss -->
+                    <Border Background="#FFE6F0"
+                            BorderBrush="#FF0099"
+                            BorderThickness="1"
+                            Padding="12"
+                            CornerRadius="4">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Worst-Case Loss:" FontWeight="Bold" />
+                            <TextBlock Text="{Binding WorstCaseLoss, StringFormat=0.00}"
+                                       FontSize="16"
+                                       Foreground="#990066" />
                         </StackPanel>
                     </Border>
 
@@ -126,24 +168,10 @@
                             Padding="12"
                             CornerRadius="4">
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Risk Level:" FontWeight="Bold" />
+                            <TextBlock Text="Risk Level (loss / total staked):" FontWeight="Bold" />
                             <TextBlock Text="{Binding RiskLevelDisplay}"
                                        FontSize="16"
                                        Foreground="#0066CC" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Maximum Exposure -->
-                    <Border Background="#FFE6F0"
-                            BorderBrush="#FF0099"
-                            BorderThickness="1"
-                            Padding="12"
-                            CornerRadius="4">
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Maximum Safe Exposure (Liability × 1.2):" FontWeight="Bold" />
-                            <TextBlock Text="{Binding MaxExposure, StringFormat=0.00}"
-                                       FontSize="16"
-                                       Foreground="#990066" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
