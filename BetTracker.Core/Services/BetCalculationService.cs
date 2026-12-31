@@ -8,24 +8,27 @@ namespace BetTracker.Core.Services;
 public class BetCalculationService : IBetCalculationService
 {
     /// <summary>
-    /// Calculate EV (Expected Value) for lay bets.
-    /// Formula: EV = back_stake * (back_odds - 1) - lay_stake * lay_odds
+    /// Guaranteed net profit of a free bet covered by a cash bet on the opposite
+    /// outcome at another bookmaker. The free bet stake is not paid back.
+    /// Free bet wins: freeBet * (freeBetOdds - 1) - coverStake
+    /// Cover wins:    coverStake * (coverOdds - 1)
     /// </summary>
-    public decimal CalculateLayBetEV(decimal backStake, decimal backOdds, decimal layStake, decimal layOdds)
+    public decimal CalculateFreeBetProfit(decimal freeBetAmount, decimal freeBetOdds, decimal coverStake, decimal coverOdds)
     {
-        if (backOdds <= 0 || layOdds <= 0)
+        if (freeBetOdds <= 0 || coverOdds <= 0)
         {
             throw new ArgumentException("Odds must be greater than 0");
         }
 
-        // Potential win from back bet
-        var backWin = backStake * (backOdds - 1);
+        if (freeBetAmount < 0 || coverStake < 0)
+        {
+            throw new ArgumentException("Stakes cannot be negative");
+        }
 
-        // Potential loss from lay bet
-        var layLoss = layStake * layOdds;
+        var ifFreeBetWins = freeBetAmount * (freeBetOdds - 1) - coverStake;
+        var ifCoverWins = coverStake * (coverOdds - 1);
 
-        // EV calculation
-        return backWin - layLoss;
+        return Math.Min(ifFreeBetWins, ifCoverWins);
     }
 
     /// <summary>
@@ -60,7 +63,7 @@ public class BetCalculationService : IBetCalculationService
     }
 
     /// <summary>
-    /// Calculate actual EV based on match result and real odds.
+    /// Realised net profit, from the executed stakes and odds and the match result.
     /// </summary>
     public decimal CalculateActualEV(Calcul calcul, Execution execution)
     {
@@ -69,15 +72,18 @@ public class BetCalculationService : IBetCalculationService
             throw new ArgumentNullException("Calcul and Execution cannot be null");
         }
 
-        // Get actual stakes and odds from execution
-        var actualEV = CalculateLayBetEV(
-            execution.MiseReelleBook1,
-            execution.CoteReelleBook1,
-            execution.MiseReelleBook2,
-            execution.CoteReelleBook2
-        );
+        var isFreeBet = calcul.Offre?.Type == TypeOffre.FreeBet;
+        var stake1 = execution.MiseReelleBook1;
+        var stake2 = execution.MiseReelleBook2;
+        var cashStakes = (isFreeBet ? 0 : stake1) + stake2;
 
-        return actualEV;
+        return execution.ResultatMatch switch
+        {
+            // A free bet pays the winnings only, a cash bet pays stake and winnings.
+            ResultatMatch.Book1Gagne => stake1 * (execution.CoteReelleBook1 - (isFreeBet ? 1 : 0)) - cashStakes,
+            ResultatMatch.Book2Gagne => stake2 * execution.CoteReelleBook2 - cashStakes,
+            _ => 0m // Cancelled: every stake is returned
+        };
     }
 
     /// <summary>

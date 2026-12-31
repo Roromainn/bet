@@ -74,22 +74,22 @@ public class ViewModelIntegrationTests
     }
 
     [Fact]
-    public void CalculationViewModel_CalculateLayBetEV_WithRealService_ReturnsCorrectValue()
+    public void CalculationViewModel_CalculateFreeBetProfit_WithRealService_ReturnsCorrectValue()
     {
         // Arrange
         var provider = BuildServiceProvider();
         var viewModel = provider.GetRequiredService<CalculationViewModel>();
 
-        viewModel.BackStake = 100m;
-        viewModel.BackOdds = 3.0m;
-        viewModel.LayStake = 150m;
-        viewModel.LayOdds = 1.5m;
+        viewModel.FreeBetAmount = 100m;
+        viewModel.FreeBetOdds = 3.0m;
+        viewModel.CoverStake = 150m;
+        viewModel.CoverOdds = 1.5m;
 
         // Act
-        viewModel.CalculateLayBetEVCommand.Execute(null);
+        viewModel.CalculateFreeBetProfitCommand.Execute(null);
 
         // Assert
-        Assert.Equal(-25m, viewModel.LayBetEV); // 100 * (3.0 - 1) - 150 * 1.5 = 200 - 225 = -25
+        Assert.Equal(50m, viewModel.FreeBetProfit); // min(200 - 150, 150 * 0.5)
         Assert.Null(viewModel.ErrorMessage);
     }
 
@@ -120,16 +120,16 @@ public class ViewModelIntegrationTests
         var provider = BuildServiceProvider();
         var viewModel = provider.GetRequiredService<CalculationViewModel>();
 
-        viewModel.BackStake = 500m;
-        viewModel.LayBetEV = 100m;
+        viewModel.FreeBetAmount = 500m;
+        viewModel.FreeBetProfit = 100m;
         viewModel.ErrorMessage = "Test error";
 
         // Act
         viewModel.ResetFormCommand.Execute(null);
 
         // Assert
-        Assert.Equal(100m, viewModel.BackStake); // Default value
-        Assert.Equal(0m, viewModel.LayBetEV);
+        Assert.Equal(100m, viewModel.FreeBetAmount); // Default value
+        Assert.Equal(0m, viewModel.FreeBetProfit);
         Assert.Null(viewModel.ErrorMessage);
     }
 }

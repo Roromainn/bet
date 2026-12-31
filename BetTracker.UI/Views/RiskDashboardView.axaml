@@ -32,7 +32,7 @@
 
                     <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
                         <!-- Back Stake -->
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Back Stake:" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Stake 1:" VerticalAlignment="Center" />
                         <NumericUpDown Grid.Row="0" Grid.Column="1"
                                       Value="{Binding BackStake}"
                                       Minimum="0"
@@ -40,7 +40,7 @@
                                       Increment="1" />
 
                         <!-- Back Odds -->
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Back Odds:" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Odds 1:" VerticalAlignment="Center" />
                         <NumericUpDown Grid.Row="0" Grid.Column="3"
                                       Value="{Binding BackOdds}"
                                       Minimum="1"
@@ -49,7 +49,7 @@
                                       FormatString="F2" />
 
                         <!-- Lay Stake -->
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Lay Stake:" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Stake 2:" VerticalAlignment="Center" />
                         <NumericUpDown Grid.Row="1" Grid.Column="1"
                                       Value="{Binding LayStake}"
                                       Minimum="0"
@@ -57,7 +57,7 @@
                                       Increment="1" />
 
                         <!-- Lay Odds -->
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Lay Odds:" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Odds 2:" VerticalAlignment="Center" />
                         <NumericUpDown Grid.Row="1" Grid.Column="3"
                                       Value="{Binding LayOdds}"
                                       Minimum="1"
@@ -98,7 +98,7 @@
                             Padding="12"
                             CornerRadius="4">
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Net Profit:" FontWeight="Bold" />
+                            <TextBlock Text="Guaranteed Profit:" FontWeight="Bold" />
                             <TextBlock Text="{Binding NetProfit, StringFormat=0.00}"
                                        FontSize="16"
                                        Foreground="#006600" />

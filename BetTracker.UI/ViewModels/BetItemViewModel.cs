@@ -58,7 +58,12 @@ public partial class BetItemViewModel : ObservableObject
                 var calcul = Bet.Calculs.FirstOrDefault();
                 if (calcul != null)
                 {
-                    CalculatedEV = _calculationService.CalculateLayBetEV(
+                    // The refund of a RemboursementFreeBet offer is not counted.
+                    Func<decimal, decimal, decimal, decimal, decimal> profit = Bet.Type == TypeOffre.FreeBet
+                        ? _calculationService.CalculateFreeBetProfit
+                        : _calculationService.CalculateMatchedBetProfit;
+
+                    CalculatedEV = profit(
                         calcul.MiseBook1,
                         calcul.CoteBook1,
                         calcul.MiseBook2,

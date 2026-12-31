@@ -19,61 +19,61 @@
                 <TextBlock Text="{Binding ErrorMessage}" Foreground="#CC0000" />
             </Border>
 
-            <!-- LAY BET EV CALCULATION -->
+            <!-- FREE BET PROFIT -->
             <Border Background="#F0F0F0"
                     BorderBrush="#DDDDDD"
                     BorderThickness="1"
                     Padding="16"
                     CornerRadius="4">
                 <StackPanel Spacing="12">
-                    <TextBlock Text="1. Lay Bet EV Calculation"
+                    <TextBlock Text="1. Free Bet Profit"
                                FontSize="14"
                                FontWeight="Bold" />
 
                     <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                        <!-- Back Stake -->
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Back Stake:" />
-                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding BackStake}" />
+                        <!-- Free Bet -->
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Free Bet:" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding FreeBetAmount}" />
 
-                        <!-- Back Odds -->
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Back Odds:" />
-                        <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding BackOdds}" />
+                        <!-- Free Bet Odds -->
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Free Bet Odds:" />
+                        <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding FreeBetOdds}" />
 
-                        <!-- Lay Stake -->
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Lay Stake:" />
-                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding LayStake}" />
+                        <!-- Cover Stake -->
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Cover Stake:" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CoverStake}" />
 
-                        <!-- Lay Odds -->
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Lay Odds:" />
-                        <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding LayOdds}" />
+                        <!-- Cover Odds -->
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Cover Odds:" />
+                        <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding CoverOdds}" />
                     </Grid>
 
-                    <!-- Back Stake Error -->
-                    <TextBlock Text="{Binding BackStakeError}"
+                    <!-- Free Bet Error -->
+                    <TextBlock Text="{Binding FreeBetAmountError}"
                                Foreground="#CC0000"
                                FontSize="12"
-                               IsVisible="{Binding BackStakeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                               IsVisible="{Binding FreeBetAmountError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-                    <!-- Back Odds Error -->
-                    <TextBlock Text="{Binding BackOddsError}"
+                    <!-- Free Bet Odds Error -->
+                    <TextBlock Text="{Binding FreeBetOddsError}"
                                Foreground="#CC0000"
                                FontSize="12"
-                               IsVisible="{Binding BackOddsError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                               IsVisible="{Binding FreeBetOddsError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-                    <!-- Lay Stake Error -->
-                    <TextBlock Text="{Binding LayStakeError}"
+                    <!-- Cover Stake Error -->
+                    <TextBlock Text="{Binding CoverStakeError}"
                                Foreground="#CC0000"
                                FontSize="12"
-                               IsVisible="{Binding LayStakeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                               IsVisible="{Binding CoverStakeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-                    <!-- Lay Odds Error -->
-                    <TextBlock Text="{Binding LayOddsError}"
+                    <!-- Cover Odds Error -->
+                    <TextBlock Text="{Binding CoverOddsError}"
                                Foreground="#CC0000"
                                FontSize="12"
-                               IsVisible="{Binding LayOddsError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                               IsVisible="{Binding CoverOddsError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-                    <Button Content="Calculate Lay EV"
-                            Command="{Binding CalculateLayBetEVCommand}"
+                    <Button Content="Calculate Free Bet Profit"
+                            Command="{Binding CalculateFreeBetProfitCommand}"
                             Padding="12,8" />
 
                     <Border Background="#FFFFCC"
@@ -81,8 +81,8 @@
                             BorderThickness="1"
                             Padding="12"
                             CornerRadius="4"
-                            IsVisible="{Binding LayBetEV}">
-                        <TextBlock Text="{Binding LayBetEV}"
+                            IsVisible="{Binding FreeBetProfit}">
+                        <TextBlock Text="{Binding FreeBetProfit}"
                                    FontSize="14"
                                    FontWeight="Bold" />
                     </Border>

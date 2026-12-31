@@ -50,7 +50,7 @@ public class ArbitrageFinderServiceTests
 
         _mockBetRepository.Setup(r => r.GetActiveBetsAsync()).ReturnsAsync(bets);
         _mockCalculationService
-            .Setup(s => s.CalculateLayBetEV(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>()))
+            .Setup(s => s.CalculateMatchedBetProfit(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>()))
             .Returns(50m); // Profitable
 
         // Act
@@ -95,7 +95,7 @@ public class ArbitrageFinderServiceTests
 
         _mockBetRepository.Setup(r => r.GetActiveBetsAsync()).ReturnsAsync(bets);
         _mockCalculationService
-            .Setup(s => s.CalculateLayBetEV(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>()))
+            .Setup(s => s.CalculateMatchedBetProfit(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>()))
             .Returns(10m); // Not profitable
 
         // Act
@@ -141,7 +141,7 @@ public class ArbitrageFinderServiceTests
         // Assert
         Assert.Empty(opportunities);
         _mockCalculationService.Verify(
-            s => s.CalculateLayBetEV(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>()),
+            s => s.CalculateMatchedBetProfit(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>()),
             Times.Never,
             "Should not calculate EV for same bookmaker pairs"
         );

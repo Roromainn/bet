@@ -46,8 +46,8 @@ public class ArbitrageFinderService : IArbitrageFinderService
                     // Skip if from same bookmaker
                     if (bet1.BookmakerId == bet2.BookmakerId) continue;
 
-                    // Calculate profit margin using lay bet EV calculation
-                    var ev = _calculationService.CalculateLayBetEV(
+                    // Calculate profit margin as the guaranteed two-bookmaker profit
+                    var ev = _calculationService.CalculateMatchedBetProfit(
                         bet1.MontantBonus, bet1.CoteMinimum,
                         bet2.MontantBonus, bet2.CoteMinimum
                     );

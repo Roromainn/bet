@@ -18,14 +18,13 @@ public class ProfitCalculatorServiceTests
         var profit = service.CalculateNetProfit(backStake, backOdds, layStake, layOdds);
 
         // Assert
-        // backProfit = 100 * (2.5 - 1) = 150
-        // layLiability = 150 * (1.8 - 1) = 120
-        // netProfit = 150 - 120 = 30
-        Assert.Equal(30m, profit);
+        // returns: 100 * 2.5 = 250, 150 * 1.8 = 270, total staked = 250
+        // worst case = 250 - 250 = 0
+        Assert.Equal(0m, profit);
     }
 
     [Fact]
-    public void CalculateNetProfit_ZeroBackStake_ReturnsNegativeLiability()
+    public void CalculateNetProfit_ZeroBackStake_LosesTheOtherStake()
     {
         // Arrange
         var service = new ProfitCalculatorService();
@@ -38,10 +37,8 @@ public class ProfitCalculatorServiceTests
         var profit = service.CalculateNetProfit(backStake, backOdds, layStake, layOdds);
 
         // Assert
-        // backProfit = 0 * (2.5 - 1) = 0
-        // layLiability = 100 * (1.5 - 1) = 50
-        // netProfit = 0 - 50 = -50
-        Assert.Equal(-50m, profit);
+        // worst case: the empty bet wins, the 100 staked is lost
+        Assert.Equal(-100m, profit);
     }
 
     [Fact]

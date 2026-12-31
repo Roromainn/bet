@@ -22,40 +22,40 @@ public class BetCalculationViewModelTests
     }
 
     [Fact]
-    public void CalculateLayBetEV_WithValidInputs_UpdatesLayBetEV()
+    public void CalculateFreeBetProfit_WithValidInputs_UpdatesFreeBetProfit()
     {
         // Arrange
-        _viewModel.BackStake = 100m;
-        _viewModel.BackOdds = 3.0m;
-        _viewModel.LayStake = 150m;
-        _viewModel.LayOdds = 1.5m;
+        _viewModel.FreeBetAmount = 100m;
+        _viewModel.FreeBetOdds = 3.0m;
+        _viewModel.CoverStake = 150m;
+        _viewModel.CoverOdds = 1.5m;
 
-        decimal expectedEV = 100m * (3.0m - 1) - 150m * 1.5m; // -25
+        decimal expectedProfit = 50m;
         _mockCalculationService
-            .Setup(s => s.CalculateLayBetEV(100m, 3.0m, 150m, 1.5m))
-            .Returns(expectedEV);
+            .Setup(s => s.CalculateFreeBetProfit(100m, 3.0m, 150m, 1.5m))
+            .Returns(expectedProfit);
 
         // Act
-        _viewModel.CalculateLayBetEVCommand.Execute(null);
+        _viewModel.CalculateFreeBetProfitCommand.Execute(null);
 
         // Assert
-        Assert.Equal(expectedEV, _viewModel.LayBetEV);
+        Assert.Equal(expectedProfit, _viewModel.FreeBetProfit);
         Assert.Null(_viewModel.ErrorMessage);
-        _mockCalculationService.Verify(s => s.CalculateLayBetEV(100m, 3.0m, 150m, 1.5m), Times.Once);
+        _mockCalculationService.Verify(s => s.CalculateFreeBetProfit(100m, 3.0m, 150m, 1.5m), Times.Once);
     }
 
     [Fact]
-    public void CalculateLayBetEV_WithInvalidInputs_SetsErrorMessage()
+    public void CalculateFreeBetProfit_WithInvalidInputs_SetsErrorMessage()
     {
         // Arrange
-        _viewModel.BackOdds = -1m; // Invalid: negative odds
+        _viewModel.FreeBetOdds = -1m; // Invalid: negative odds
 
         _mockCalculationService
-            .Setup(s => s.CalculateLayBetEV(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>()))
+            .Setup(s => s.CalculateFreeBetProfit(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<decimal>()))
             .Throws(new ArgumentException("Odds must be positive"));
 
         // Act
-        _viewModel.CalculateLayBetEVCommand.Execute(null);
+        _viewModel.CalculateFreeBetProfitCommand.Execute(null);
 
         // Assert
         Assert.NotNull(_viewModel.ErrorMessage);
@@ -110,17 +110,17 @@ public class BetCalculationViewModelTests
     public void ResetForm_ResetsAllProperties()
     {
         // Arrange
-        _viewModel.BackStake = 200m;
-        _viewModel.LayBetEV = -50m;
+        _viewModel.FreeBetAmount = 200m;
+        _viewModel.FreeBetProfit = -50m;
         _viewModel.ErrorMessage = "Some error";
 
         // Act
         _viewModel.ResetFormCommand.Execute(null);
 
         // Assert
-        Assert.Equal(100m, _viewModel.BackStake);
-        Assert.Equal(3.0m, _viewModel.BackOdds);
-        Assert.Equal(0m, _viewModel.LayBetEV);
+        Assert.Equal(100m, _viewModel.FreeBetAmount);
+        Assert.Equal(3.0m, _viewModel.FreeBetOdds);
+        Assert.Equal(0m, _viewModel.FreeBetProfit);
         Assert.Null(_viewModel.ErrorMessage);
     }
 }

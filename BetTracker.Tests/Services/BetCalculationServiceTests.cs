@@ -12,51 +12,44 @@ public class BetCalculationServiceTests
         _service = new BetCalculationService();
     }
 
-    [Fact]
-    public void CalculateLayBetEV_WithValidInputs_ReturnsCorrectEV()
+    [Theory]
+    [InlineData(150, 50)]   // the free bet side is the worst case: 200 - 150
+    [InlineData(100, 50)]   // the cover side is the worst case: 100 * 0.5
+    [InlineData(0, 0)]      // no cover: nothing is guaranteed, nothing is lost
+    public void CalculateFreeBetProfit_ReturnsWorstOutcome(int coverStake, int expected)
     {
-        // Arrange
-        decimal backStake = 100m;
-        decimal backOdds = 2.5m;
-        decimal layStake = 150m;
-        decimal layOdds = 1.8m;
+        var profit = _service.CalculateFreeBetProfit(100m, 3.0m, coverStake, 1.5m);
 
-        // Act
-        var ev = _service.CalculateLayBetEV(backStake, backOdds, layStake, layOdds);
-
-        // Assert
-        // EV = 100 * (2.5 - 1) - 150 * 1.8
-        // EV = 100 * 1.5 - 270
-        // EV = 150 - 270 = -120
-        Assert.Equal(-120m, ev);
+        Assert.Equal(expected, profit);
     }
 
     [Fact]
-    public void CalculateLayBetEV_WithPositiveEV_ReturnsPositiveValue()
+    public void CalculateFreeBetProfit_WithNegativeOdds_ThrowsException()
     {
-        // Arrange
-        decimal backStake = 100m;
-        decimal backOdds = 3.0m;
-        decimal layStake = 150m;
-        decimal layOdds = 1.5m;
-
-        // Act
-        var ev = _service.CalculateLayBetEV(backStake, backOdds, layStake, layOdds);
-
-        // Assert
-        // EV = 100 * (3.0 - 1) - 150 * 1.5
-        // EV = 100 * 2.0 - 225
-        // EV = 200 - 225 = -25
-        Assert.Equal(-25m, ev);
-    }
-
-    [Fact]
-    public void CalculateLayBetEV_WithNegativeOdds_ThrowsException()
-    {
-        // Act & Assert
         Assert.Throws<ArgumentException>(() =>
-            _service.CalculateLayBetEV(100m, -2.5m, 150m, 1.8m)
+            _service.CalculateFreeBetProfit(100m, -2.5m, 150m, 1.8m)
         );
+    }
+
+    [Theory]
+    [InlineData(TypeOffre.FreeBet, ResultatMatch.Book1Gagne, 50)]
+    [InlineData(TypeOffre.FreeBet, ResultatMatch.Book2Gagne, 75)]
+    [InlineData(TypeOffre.FreeBet, ResultatMatch.Annule, 0)]
+    [InlineData(TypeOffre.RemboursementFreeBet, ResultatMatch.Book1Gagne, 50)]
+    [InlineData(TypeOffre.RemboursementFreeBet, ResultatMatch.Book2Gagne, -25)]
+    public void CalculateActualEV_FollowsMatchResult(TypeOffre type, ResultatMatch result, int expected)
+    {
+        var calcul = new Calcul { Offre = new Offre { Type = type } };
+        var execution = new Execution
+        {
+            MiseReelleBook1 = 100m,
+            CoteReelleBook1 = 3.0m,
+            MiseReelleBook2 = 150m,
+            CoteReelleBook2 = 1.5m,
+            ResultatMatch = result
+        };
+
+        Assert.Equal(expected, _service.CalculateActualEV(calcul, execution));
     }
 
     [Fact]

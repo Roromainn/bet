@@ -8,15 +8,9 @@ namespace BetTracker.Core.Services;
 public interface IBetCalculationService
 {
     /// <summary>
-    /// Calculate EV (Expected Value) for lay bets.
-    /// Formula: EV = back_stake * (back_odds - 1) - lay_stake * lay_odds
+    /// Guaranteed net profit of a free bet covered at another bookmaker.
     /// </summary>
-    /// <param name="backStake">The stake on the back bet (often at the first bookmaker)</param>
-    /// <param name="backOdds">The odds for the back bet</param>
-    /// <param name="layStake">The stake on the lay bet (often at the second bookmaker)</param>
-    /// <param name="layOdds">The odds for the lay bet</param>
-    /// <returns>The expected value</returns>
-    decimal CalculateLayBetEV(decimal backStake, decimal backOdds, decimal layStake, decimal layOdds);
+    decimal CalculateFreeBetProfit(decimal freeBetAmount, decimal freeBetOdds, decimal coverStake, decimal coverOdds);
 
     /// <summary>
     /// Calculate profit for matched bets.

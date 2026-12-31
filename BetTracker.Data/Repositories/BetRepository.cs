@@ -24,6 +24,7 @@ public class BetRepository : Repository<Offre>, IBetRepository, IBetOfferReposit
         return await _context.Offres
             .Where(o => o.Statut == StatutOffre.EnCours)
             .Include(o => o.Bookmaker)
+            .Include(o => o.Calculs)
             .ToListAsync();
     }
 

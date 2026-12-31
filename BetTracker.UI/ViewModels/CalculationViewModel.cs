@@ -7,28 +7,28 @@ namespace BetTracker.UI.ViewModels;
 
 /// <summary>
 /// ViewModel for bet calculation operations.
-/// Provides synchronous calculation methods for EV, matched bets, and coverage loss.
+/// Provides synchronous calculation methods for free bets, matched bets, and coverage loss.
 /// No async operations - all calculations are instant.
 /// </summary>
 public partial class CalculationViewModel : ObservableObject
 {
     private readonly IBetCalculationService _calculationService;
 
-    // Lay Bet EV Calculation properties
+    // Free bet properties
     [ObservableProperty]
-    private decimal backStake = 100m;
+    private decimal freeBetAmount = 100m;
 
     [ObservableProperty]
-    private decimal backOdds = 3.0m;
+    private decimal freeBetOdds = 3.0m;
 
     [ObservableProperty]
-    private decimal layStake = 150m;
+    private decimal coverStake = 150m;
 
     [ObservableProperty]
-    private decimal layOdds = 1.5m;
+    private decimal coverOdds = 1.5m;
 
     [ObservableProperty]
-    private decimal layBetEV = 0m;
+    private decimal freeBetProfit = 0m;
 
     // Matched Bet Profit properties
     [ObservableProperty]
@@ -66,16 +66,16 @@ public partial class CalculationViewModel : ObservableObject
     private string? errorMessage;
 
     [ObservableProperty]
-    private string? backStakeError;
+    private string? freeBetAmountError;
 
     [ObservableProperty]
-    private string? backOddsError;
+    private string? freeBetOddsError;
 
     [ObservableProperty]
-    private string? layStakeError;
+    private string? coverStakeError;
 
     [ObservableProperty]
-    private string? layOddsError;
+    private string? coverOddsError;
 
     [ObservableProperty]
     private string? stake1Error;
@@ -110,28 +110,28 @@ public partial class CalculationViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Calculates the EV for a lay bet based on current property values.
-    /// Formula: EV = back_stake * (back_odds - 1) - lay_stake * lay_odds
+    /// Calculates the guaranteed profit of a covered free bet.
+    /// Formula: min(amount * (odds - 1) - cover, cover * (coverOdds - 1))
     /// </summary>
     [RelayCommand]
-    public void CalculateLayBetEV()
+    public void CalculateFreeBetProfit()
     {
         try
         {
             ErrorMessage = null;
-            ValidateLayBetFields();
+            ValidateFreeBetFields();
 
-            if (BackStakeError != null || BackOddsError != null || LayStakeError != null || LayOddsError != null)
+            if (FreeBetAmountError != null || FreeBetOddsError != null || CoverStakeError != null || CoverOddsError != null)
             {
-                ErrorMessage = BackStakeError ?? BackOddsError ?? LayStakeError ?? LayOddsError;
+                ErrorMessage = FreeBetAmountError ?? FreeBetOddsError ?? CoverStakeError ?? CoverOddsError;
                 return;
             }
 
-            LayBetEV = _calculationService.CalculateLayBetEV(
-                BackStake,
-                BackOdds,
-                LayStake,
-                LayOdds
+            FreeBetProfit = _calculationService.CalculateFreeBetProfit(
+                FreeBetAmount,
+                FreeBetOdds,
+                CoverStake,
+                CoverOdds
             );
         }
         catch (ArgumentException ex)
@@ -218,11 +218,11 @@ public partial class CalculationViewModel : ObservableObject
     [RelayCommand]
     public void ResetForm()
     {
-        BackStake = 100m;
-        BackOdds = 3.0m;
-        LayStake = 150m;
-        LayOdds = 1.5m;
-        LayBetEV = 0m;
+        FreeBetAmount = 100m;
+        FreeBetOdds = 3.0m;
+        CoverStake = 150m;
+        CoverOdds = 1.5m;
+        FreeBetProfit = 0m;
 
         Stake1 = 100m;
         Odds1 = 2.0m;
@@ -245,10 +245,10 @@ public partial class CalculationViewModel : ObservableObject
     /// </summary>
     private void ClearErrors()
     {
-        BackStakeError = null;
-        BackOddsError = null;
-        LayStakeError = null;
-        LayOddsError = null;
+        FreeBetAmountError = null;
+        FreeBetOddsError = null;
+        CoverStakeError = null;
+        CoverOddsError = null;
         Stake1Error = null;
         Odds1Error = null;
         Stake2Error = null;
@@ -260,33 +260,33 @@ public partial class CalculationViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Validates lay bet EV calculation fields.
+    /// Validates free bet calculation fields.
     /// </summary>
-    private void ValidateLayBetFields()
+    private void ValidateFreeBetFields()
     {
-        BackStakeError = null;
-        BackOddsError = null;
-        LayStakeError = null;
-        LayOddsError = null;
+        FreeBetAmountError = null;
+        FreeBetOddsError = null;
+        CoverStakeError = null;
+        CoverOddsError = null;
 
-        if (BackStake <= 0)
+        if (FreeBetAmount <= 0)
         {
-            BackStakeError = "Back stake must be a positive number";
+            FreeBetAmountError = "Free bet amount must be a positive number";
         }
 
-        if (BackOdds <= 0)
+        if (FreeBetOdds <= 0)
         {
-            BackOddsError = "Back odds must be a positive number";
+            FreeBetOddsError = "Free bet odds must be a positive number";
         }
 
-        if (LayStake <= 0)
+        if (CoverStake <= 0)
         {
-            LayStakeError = "Lay stake must be a positive number";
+            CoverStakeError = "Cover stake must be a positive number";
         }
 
-        if (LayOdds <= 0)
+        if (CoverOdds <= 0)
         {
-            LayOddsError = "Lay odds must be a positive number";
+            CoverOddsError = "Cover odds must be a positive number";
         }
     }
 

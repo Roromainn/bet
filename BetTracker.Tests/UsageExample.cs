@@ -41,37 +41,10 @@ public class UsageExample
     }
 
     /// <summary>
-    /// Example: Using the calculation service.
+    /// Example: covering a free bet at a second bookmaker.
     /// </summary>
     [Fact]
-    public void Example_CalculateEVForLayBet()
-    {
-        // Setup
-        var services = new ServiceCollection();
-        services.AddBetTrackerCoreServices();
-        var provider = services.BuildServiceProvider();
-
-        var calcService = provider.GetRequiredService<IBetCalculationService>();
-
-        // Scenario: Lay bet matching
-        // Back on Betclic at 3.0 odds with 100 euros
-        // Lay on Winamax at 1.5 odds with 200 euros
-        var backStake = 100m;
-        var backOdds = 3.0m;
-        var layStake = 200m;
-        var layOdds = 1.5m;
-
-        var ev = calcService.CalculateLayBetEV(backStake, backOdds, layStake, layOdds);
-
-        // Expected Value = 100 * (3.0 - 1) - 200 * 1.5 = 200 - 300 = -100
-        Assert.Equal(-100m, ev);
-    }
-
-    /// <summary>
-    /// Example: Using the calculation service to find profitable bets.
-    /// </summary>
-    [Fact]
-    public void Example_FindProfitableLay()
+    public void Example_CoverFreeBet()
     {
         var services = new ServiceCollection();
         services.AddBetTrackerCoreServices();
@@ -79,27 +52,11 @@ public class UsageExample
 
         var calcService = provider.GetRequiredService<IBetCalculationService>();
 
-        // Scenario: Looking for profitable lay bets
-        var scenarios = new[]
-        {
-            // Scenario 1: Back at 4.0, Lay at 1.33
-            new { Back = (Stake: 100m, Odds: 4.0m), Lay = (Stake: 300m, Odds: 1.33m) },
-            // Scenario 2: Back at 2.5, Lay at 1.5
-            new { Back = (Stake: 100m, Odds: 2.5m), Lay = (Stake: 166.7m, Odds: 1.5m) },
-        };
+        // 100 euros free bet on Betclic at 3.0, covered by 150 euros on Winamax at 1.5
+        var profit = calcService.CalculateFreeBetProfit(100m, 3.0m, 150m, 1.5m);
 
-        foreach (var scenario in scenarios)
-        {
-            var ev = calcService.CalculateLayBetEV(
-                scenario.Back.Stake,
-                scenario.Back.Odds,
-                scenario.Lay.Stake,
-                scenario.Lay.Odds
-            );
-
-            // In real scenario, filter by EV > 0 to find profitable bets
-            Assert.IsType<decimal>(ev);
-        }
+        // Free bet wins: 200 - 150 = 50. Cover wins: 150 * 0.5 = 75.
+        Assert.Equal(50m, profit);
     }
 
     /// <summary>
@@ -176,7 +133,7 @@ public class UsageExample
         }
 
         // Example method using injected services
-        public async Task<decimal> GetBestLayBetAsync(int offreId)
+        public async Task<decimal> GetCoveredProfitAsync(int offreId)
         {
             // Load offer with its calculations
             var offre = await _betRepository.GetWithCalculsAsync(offreId);
@@ -188,8 +145,8 @@ public class UsageExample
             if (calcul == null)
                 throw new InvalidOperationException($"No calculations found for offre {offreId}");
 
-            // Calculate and return EV
-            var ev = _calculationService.CalculateLayBetEV(
+            // Calculate and return the guaranteed profit
+            var ev = _calculationService.CalculateMatchedBetProfit(
                 calcul.MiseBook1,
                 calcul.CoteBook1,
                 calcul.MiseBook2,
