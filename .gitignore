@@ -12,3 +12,8 @@
 # Test results and coverage
 TestResults/
 coverage*.xml
+
+# Local SQLite database, created at startup
+*.db
+*.db-shm
+*.db-wal

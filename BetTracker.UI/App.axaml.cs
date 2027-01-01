@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using System;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 using BetTracker.Data;
 using BetTracker.Data.Repositories;
 using BetTracker.Core.Services;
@@ -44,6 +45,9 @@ public partial class App : Application
 
         // Build the service provider
         ServiceProvider = services.BuildServiceProvider();
+
+        // The database is not versioned: create it, or bring it up to date.
+        ServiceProvider.GetRequiredService<BetTrackerContext>().Database.Migrate();
 
         // Create main window
         var mainWindow = new MainWindow();
